@@ -37,6 +37,9 @@ export default function Quotations() {
   const [quickKey, setQuickKey] = useState(null); // today | yesterday | null
   const [userRole, setUserRole] = useState("");
   const [allowedBranches, setAllowedBranches] = useState([]);
+  // Controlled pagination
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
 
   useEffect(() => {
     try {
@@ -173,6 +176,9 @@ export default function Quotations() {
     });
   }, [rows, branchFilter, modeFilter, statusFilter, q, dateRange, userRole, allowedBranches]);
 
+  // Reset pagination on filters/search/date change
+  useEffect(() => { setPage(1); }, [branchFilter, modeFilter, statusFilter, q, dateRange]);
+
   const statusColor = (s) => {
     const k = String(s || '').toLowerCase();
     return k === 'converted' ? 'green'
@@ -188,17 +194,18 @@ export default function Quotations() {
 
   const columns = [
     { title: "Time", dataIndex: "ts", key: "ts", width: 170, ellipsis: true, responsive: ['md'], render: (v)=> formatTs(v) },
-    { title: "Quotation No", dataIndex: "serialNo", key: "serialNo", width: 180, ellipsis: true },
-    { title: "Customer", dataIndex: "name", key: "name", width: 200, ellipsis: true },
-    { title: "Mobile", dataIndex: "mobile", key: "mobile", width: 140 },
+    { title: "Branch", dataIndex: "branch", key: "branch", width: 160 },
+    { title: "Customer Name", dataIndex: "name", key: "name", width: 200, ellipsis: true },
+    { title: "Mobile No", dataIndex: "mobile", key: "mobile", width: 140 },
     { title: "Status", dataIndex: "status", key: "status", width: 130, render: (v)=> <Tag color={statusColor(v)}>{String(v||'').replace(/_/g,' ')||'—'}</Tag> },
-    { title: "Company", dataIndex: "company", key: "company", width: 140, responsive: ['md'] },
     { title: "Model", dataIndex: "model", key: "model", width: 140, responsive: ['md'] },
     { title: "Variant", dataIndex: "variant", key: "variant", width: 140, responsive: ['lg'] },
     { title: "On-Road Price", dataIndex: "price", key: "price", width: 140, align: 'right' },
     { title: "Mode", dataIndex: "mode", key: "mode", width: 110, align: 'center', render: (v)=> String(v||'').toUpperCase() },
-    { title: "Branch", dataIndex: "branch", key: "branch", width: 160 },
     { title: "Executive", dataIndex: "executive", key: "executive", width: 160 },
+    { title: "Company", dataIndex: "company", key: "company", width: 140, responsive: ['md'] },
+    { title: "Quotation No", dataIndex: "serialNo", key: "serialNo", width: 180, ellipsis: true },
+    
   ];
 
   const total = rows.length;
@@ -235,7 +242,14 @@ export default function Quotations() {
         columns={columns}
         loading={loading}
         size={isMobile ? 'small' : 'middle'}
-        pagination={{ pageSize: 10 }}
+        pagination={{
+          current: page,
+          pageSize,
+          showSizeChanger: true,
+          pageSizeOptions: ['25','50','75','100'],
+          onChange: (p, ps) => { setPage(p); if (ps !== pageSize) setPageSize(ps); },
+          showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+        }}
         rowKey={(r) => `${r.serialNo}-${r.mobile}-${r.ts}-${r.key}`}
         scroll={{ x: 'max-content' }}
       />

@@ -36,6 +36,9 @@ export default function Bookings() {
   const [printModal, setPrintModal] = useState({ open: false, row: null });
   // Prefilled inline form modal removed per request; use Print modal only
   const [q, setQ] = useState("");
+  // Controlled pagination
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
 
   // Reuse the same GAS URL for list + print so search works
   const DEFAULT_BOOKING_GAS_URL =
@@ -117,6 +120,9 @@ export default function Bookings() {
     });
     return list.sort((a,b)=> (b.tsMs||0)-(a.tsMs||0));
   }, [rows, branchFilter, statusFilter, q]);
+
+  // Reset page when filters/search change
+  useEffect(() => { setPage(1); }, [branchFilter, statusFilter, q]);
 
   const STATUS_COLOR = {
     pending: 'gold',
@@ -231,7 +237,14 @@ export default function Bookings() {
         columns={columns}
         loading={loading}
         size={isMobile ? 'small' : 'middle'}
-        pagination={{ pageSize: 10 }}
+        pagination={{
+          current: page,
+          pageSize,
+          showSizeChanger: true,
+          pageSizeOptions: ['25','50','75','100'],
+          onChange: (p, ps) => { setPage(p); if (ps !== pageSize) setPageSize(ps); },
+          showTotal: (total, range) => `${range[0]}-${range[1]} of ${total}`,
+        }}
         rowKey={(r) => `${r.bookingId}-${r.mobile}-${r.ts}-${r.key}`}
         scroll={{ x: 'max-content' }}
       />

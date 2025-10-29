@@ -96,7 +96,7 @@ export default function FollowUps({ mode = 'quotation', webhookUrl }) {
   const [branchOnly, setBranchOnly] = useState(true);
   // pagination (controlled to allow changing page size)
   const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(25);
 
   const [me, setMe] = useState({ name: '', branch: '' });
   const [userRole, setUserRole] = useState('');
@@ -376,7 +376,7 @@ export default function FollowUps({ mode = 'quotation', webhookUrl }) {
           current: page,
           pageSize,
           showSizeChanger: true,
-          pageSizeOptions: ['10','20','50','100'],
+          pageSizeOptions: ['25','50','75','100'],
           onChange: (p, ps) => {
             setPage(p);
             if (ps !== pageSize) setPageSize(ps);

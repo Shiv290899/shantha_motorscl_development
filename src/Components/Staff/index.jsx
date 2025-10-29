@@ -10,10 +10,12 @@ import StockUpdate from "../StockUpdate";
 import FollowUpsTabs from "../FollowUpsTabs";
 import Announcements from "../Announcements";
 import useAnnouncementBadge from "../../hooks/useAnnouncementBadge";
+import { GetCurrentUser } from "../../apiCalls/users";
 
 export default function Staff() {
   const screens = Grid.useBreakpoint();
   const isMobile = !screens.md; // < md considered mobile/tablet portrait
+  const [branchName, setBranchName] = React.useState("");
 
   const container = { maxWidth: 1200, margin: "0 auto", padding: isMobile ? 12 : 16 };
   const wrap = { paddingTop: 12, width: "100%", overflowX: "auto", minWidth: 0 };
@@ -38,6 +40,22 @@ export default function Staff() {
       <span>{text}</span>
     </span>
   );
+
+  // Resolve branch name for the logged-in staff
+  React.useEffect(() => {
+    (async () => {
+      try {
+        let user = null;
+        try { const raw = localStorage.getItem('user'); user = raw ? JSON.parse(raw) : null; } catch { /* ignore */ }
+        if (!user) {
+          const resp = await GetCurrentUser().catch(() => null);
+          if (resp?.success && resp.data) { user = resp.data; try { localStorage.setItem('user', JSON.stringify(user)); } catch { /* ignore */ } }
+        }
+        const bn = user?.formDefaults?.branchName || user?.primaryBranch?.name || (Array.isArray(user?.branches) ? (typeof user.branches[0] === 'string' ? user.branches[0] : (user.branches[0]?.name || '')) : '');
+        setBranchName(bn || "");
+      } catch { setBranchName(""); }
+    })();
+  }, []);
 
   const items = [
     {
@@ -105,7 +123,25 @@ export default function Staff() {
 
   return (
     <div style={container}>
-      <h2 style={{ marginTop: 0 }}>Staff Dashboard</h2>
+      <h2 style={{ marginTop: 0 }}>
+        Staff Dashboard
+        {branchName ? (
+          <span
+            title="Your branch"
+            style={{
+              marginLeft: 8,
+              fontSize: isMobile ? 12 : 13,
+              color: "#6b7280",
+              padding: "2px 8px",
+              border: "1px solid #e5e7eb",
+              borderRadius: 9999,
+              background: "#fff",
+            }}
+          >
+            {branchName}
+          </span>
+        ) : null}
+      </h2>
       <Tabs
         defaultActiveKey="quotation"
         items={items}

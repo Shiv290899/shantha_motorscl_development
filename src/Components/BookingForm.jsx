@@ -15,6 +15,7 @@ import {
   Radio,
   Tag,
   Checkbox,
+  AutoComplete,
 } from "antd";
 import { InboxOutlined, CreditCardOutlined, PrinterOutlined } from "@ant-design/icons";
 import { listCurrentStocksPublic } from "../apiCalls/stocks";
@@ -740,8 +741,12 @@ export default function BookingForm({ asModal = false, initialValues = null, onS
             label="Customer Name"
             name="customerName"
             rules={[{ required: true, message: "Please enter customer name" }]}
+            getValueFromEvent={(e) => {
+              const v = e?.target?.value ?? e;
+              return typeof v === 'string' ? v.toUpperCase() : v;
+            }}
           >
-            <Input size="large" placeholder="e.g., Rahul Sharma" allowClear />
+            <Input size="large" placeholder="e.g., RAHUL SHARMA" allowClear style={{ textTransform: 'uppercase' }} />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
@@ -835,22 +840,16 @@ export default function BookingForm({ asModal = false, initialValues = null, onS
       <Row gutter={[16, 0]}>
         <Col xs={24} md={12}>
           <Form.Item label="Color" name="color" rules={[{ required: true, message: "Select color" }]}>
-            {availableColors.length ? (
-              <Select
-                size="large"
-                placeholder={loadingStocks ? "Loading colors..." : "Select Color"}
-                disabled={!selectedVariant}
-                showSearch
-                optionFilterProp="children"
-                onChange={() => form.setFieldsValue({ chassisNo: undefined })}
-              >
-                {availableColors.map((c) => (
-                  <Option key={c} value={c}>{c}</Option>
-                ))}
-              </Select>
-            ) : (
-              <Input size="large" placeholder="Type color" disabled={!selectedVariant} />
-            )}
+            <AutoComplete
+              size="large"
+              disabled={!selectedVariant}
+              placeholder={loadingStocks ? "Loading colors..." : "Select or type color"}
+              options={availableColors.map((c) => ({ value: c }))}
+              filterOption={(inputValue, option) =>
+                String(option?.value || "").toLowerCase().includes(String(inputValue || "").toLowerCase())
+              }
+              onChange={() => form.setFieldsValue({ chassisNo: undefined })}
+            />
           </Form.Item>
         </Col>
         <Col xs={24} md={12}>
